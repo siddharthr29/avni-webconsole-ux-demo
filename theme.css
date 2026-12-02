@@ -356,3 +356,6 @@ ol.setup li.todo:first-child .btn { background: var(--blue); border-color: var(-
 ol.setup li.done .n { border-color: var(--green); background: var(--green); font-size: 0; } ol.setup li.done .n::after { content: "\2713"; font: 600 12px/1 var(--body); color: #fff; }
 ol.setup li.done .st-t b { font-weight: 500; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* control borders at least 3:1 against white (accessibility) */
+.input, select.input, textarea.input, table.et input:focus { border-color: #848E9B; }
