@@ -189,7 +189,7 @@ route('spec', () => {
   const phaseDays = (p) => SPEC.filter((s) => s.phase === p).reduce((a, s) => a + sumEffort(s.effort), 0);
   const list = (arr) => arr && arr.length ? `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   const block = (label, arr) => arr && arr.length ? `<div class="sp-b"><h5>${label}</h5>${list(arr)}</div>` : '';
-  return `${appbar()}<div class="spec"><nav class="spec-toc"><b>Tech spec</b>${['Summary', 'Principles', 'Phases', 'Already in Avni'].map((t) => `<a href="#sp-${t.replace(/\W/g, '')}" data-jump>${t}</a>`).join('')}${areas.map((a) => `<span class="toc-h">${a}</span>${SPEC.filter((s) => s.area === a).map((s) => `<a href="#sp-${s.id}" data-jump><span class="mono">${s.id}</span> ${esc(s.title)}</a>`).join('')}`).join('')}<a href="#sp-Review" data-jump>Review checklist</a></nav>
+  return `${appbar()}<div class="spec"><nav class="spec-toc"><b>Tech spec</b>${['Summary', 'Principles', 'Phases', 'Already in Avni'].map((t) => `<a href="#sp-${t.replace(/\W/g, '')}" data-jump>${t}</a>`).join('')}${areas.map((a) => `<span class="toc-h">${a}</span>${SPEC.filter((s) => s.area === a).map((s) => `<a href="#sp-${s.id}" data-jump><span class="mono">${s.id}</span> ${esc(s.title)}</a>`).join('')}`).join('')}<a href="#sp-SpecReview" data-jump>Spec review and decisions</a><a href="#sp-Review" data-jump>Review checklist</a></nav>
   <main class="spec-main" id="main">
     <div class="crumbs"><a href="#/home">Home</a> <span>›</span> <span>Tech spec</span></div>
     <h1>Technical spec and implementation plan</h1>
@@ -212,6 +212,9 @@ route('spec', () => {
       <div class="sp-grid">${block('What exists today', s.exists)}${Object.entries(s.build || {}).map(([k, v]) => block({ server: 'Build: avni-server', web: 'Build: avni-webapp', android: 'Build: avni-client (Android)', models: 'Build: avni-models', release: 'Release steps', etl: 'Build: avni-etl', media: 'Build: avni-media' }[k] || k, v)).join('')}${block('API', s.api)}${block('Data and migrations', s.data)}${block('Performance and scale', s.perf)}${block('Rollout and undo', s.rollout)}${block('Tests and acceptance', s.tests)}</div>
       <p class="small muted sp-eff">Effort: ${Object.entries(s.effort).map(([k, v]) => `${k} ${v}`).join(' · ')} = <b>${sumEffort(s.effort)} days</b></p></section>`).join('')}`).join('')}
 
+    ${typeof REVIEW !== 'undefined' ? `<section id="sp-SpecReview"><h2>Spec review (product-ops /spec-review) and open decisions</h2><p>${esc(REVIEW.verdict)}</p>
+      <table class="tbl"><thead><tr><th>Finding</th><th>Problem</th><th>Fixed by</th></tr></thead><tbody>${REVIEW.rows.map(([i, p, f]) => `<tr><td class="mono">${i}</td><td>${esc(p)}</td><td>${esc(f)}</td></tr>`).join('')}</tbody></table>
+      <h3 style="margin:18px 0 8px;font-size:16px">Decisions for the product owner</h3><table class="tbl"><thead><tr><th></th><th>Question</th><th>Proposed</th></tr></thead><tbody>${REVIEW.decisions.map(([i, q, a]) => `<tr><td class="mono">${i}</td><td>${esc(q)}</td><td>${esc(a)}</td></tr>`).join('')}</tbody></table></section>` : ''}
     <section id="sp-Review"><h2>Review checklist, answered</h2><table class="tbl"><thead><tr><th>Question</th><th>Answer in this spec</th></tr></thead><tbody>${[
       ['Which existing entity, endpoint or setting does this copy?', 'Named in “What exists today” for every item; new tables only in B5 and C2.'],
       ['How many rows, how much sync, how long on screen for the largest org?', '“Performance and scale” per item; sizing on a generated 1M-subject org and the largest real org before go-live.'],
