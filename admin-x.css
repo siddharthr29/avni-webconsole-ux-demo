@@ -7,15 +7,15 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .cansee h3 { font-size: 14px; }
 .vpick { margin-top: 8px; border: 1px solid var(--line); border-radius: 4px; padding: 8px; background: #fff; }
 .vlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 2px 12px; max-height: 180px; overflow: auto; }
-.vlist label { display: flex; gap: 6px; align-items: center; font-size: 13.5px; padding: 4px 2px; }
+.vlist label { display: flex; gap: 6px; align-items: center; font-size: 14px; padding: 4px 2px; }
 .presets { margin-bottom: 12px; flex-wrap: wrap; gap: 6px; }
-.approve-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.approve-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
 .approve-note p { margin: 4px 0; }
 .approve-note .locked { display: flex; align-items: center; gap: 6px; color: var(--muted); }
 .approve-note .locked svg.ic { width: 14px; height: 14px; }
 .upgrid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; margin-bottom: 14px; }
 .upgrid > * { min-width: 0; }
-.uppurpose { margin: 0 0 8px; font-size: 13.5px; }
+.uppurpose { margin: 0 0 8px; font-size: 14px; }
 .drop { padding: 18px; }
 .drop p { margin: 4px 0; }
 .nouser { font-size: 11px; color: var(--clay); margin-left: 4px; }

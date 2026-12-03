@@ -3,9 +3,9 @@
 document.head.insertAdjacentHTML('beforeend', '<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap}</style>');
 /* status line per card: text, where it leads, and whether it needs a look */
 const STATUS = {
-  admin: ['1 upload failed · 3 users not synced 7+ days', '#/admin/upload', 1], appdesigner: ['12 rule failures this week', '#/appdesigner/ruleFailures', 1],
+  admin: ['1 failed upload · 3 not syncing', '#/admin/upload', 1], appdesigner: ['12 rule failures this week', '#/appdesigner/ruleFailures', 1],
   documentation: ['4 pages', '#/documentation', 0], assignment: ['2 people unassigned', '#/assignment/subjectAssignment', 1], broadcast: ['1 draft', '#/broadcast/news', 0],
-  translations: ['Marathi 86% · Hindi 41%', '#/translations', 0], export: ['1 export failed', '#/export/export', 1], app: ['2 entries wait for your approval', '#/app/approvals', 1],
+  translations: ['Marathi 86% · Hindi 41%', '#/translations', 0], export: ['1 export failed', '#/export/export', 1], app: ['2 entries to approve', '#/app/approvals', 1],
   media: ['10 photos this week', '#/media', 0], help: ['1 open ticket', '#/help', 0],
 };
 /* the space under the cards is for work: what needs a look, field sync health, and recent changes */
@@ -25,14 +25,21 @@ const CHANGES = [
   ['1 Dec, 11:02', 'Kavita Dhodi', 'removed', 'PCV Vaccination from group ASHA', '#/admin/userGroups/ASHA'],
   ['28 Nov, 09:30', 'Pooja Kadu', 'published', 'News: Training on 10 Dec', '#/broadcast/news'],
 ];
+/* Home insights (the three panels) are a group privilege, set in Admin › User Groups › <group> › Home page */
+const ORG_GROUP = 'Administrators';
+/* off for every group until an admin ticks it */
+function insightsMap() { try { return JSON.parse(localStorage.getItem('avni-home-insights')) || {}; } catch (e) { return {}; } }
+function insightsFor(g) { return !!insightsMap()[g]; }
+function setInsights(g, on) { const m = insightsMap(); m[g] = on; localStorage.setItem('avni-home-insights', JSON.stringify(m)); }
+function insightsOff() { return `<div class="insights-off">${icon('lock')}<span>Home insights (Needs a look, Field sync, Recent changes) are not on for your user group. An admin can turn them on in <a href="#/admin/userGroups/${encodeURIComponent(ORG_GROUP)}">User Groups › ${ORG_GROUP} › Home page</a>.</span></div>`; }
 route('home', () => `${appbar()}<main class="home" id="main">
-    <div class="home-h"><div><h1>${ORG.name}</h1><p>${ORG.user} · Administrators</p></div><span class="sp"></span><a class="small" href="#/spec" style="margin-right:16px">Tech spec and implementation plan</a><a class="small" href="#/asks">Why each change is here (${ASKS.length})</a></div>
-    <div class="cards10">${APPS.map((a) => { const [t, h, warn] = STATUS[a.id]; return `<div class="c10"><a class="c10-main" href="#/${a.id}"><span class="bigic">${icon(a.ic)}</span><h3>${a.name}</h3><p>${a.d}</p></a><a class="st ${warn ? 'warn' : ''}" href="${h}">${t}</a></div>`; }).join('')}</div>
-    <div class="work">
+    <div class="home-h"><div><h1>${ORG.name}</h1><p>${ORG.user} · Administrators</p></div><span class="sp"></span><a class="small" href="#/about" style="margin-right:16px">What this demo is, and why</a><a class="small" href="#/spec" style="margin-right:16px">Tech spec and implementation plan</a><a class="small" href="#/asks">Why each change is here (${ASKS.length})</a></div>
+    <div class="cards10">${APPS.map((a) => { const [t, h, warn] = STATUS[a.id]; return `<div class="c10"><a class="c10-main" href="#/${a.id}"><span class="bigic">${icon(a.ic)}</span><h3>${a.name}</h3><p>${a.d}</p></a><a class="st ${warn ? 'warn' : ''}" href="${h}" title="${t}">${t}</a></div>`; }).join('')}</div>
+    ${insightsFor(ORG_GROUP) ? `    <div class="work">
       <section class="panel"><header><h2>Needs a look</h2><span class="small muted">${ATTN.length} items</span></header><ul class="attn">${ATTN.map(([ic, t, d, h, w]) => `<li><a href="${h}"><span class="ai">${icon(ic)}</span><span class="at"><b>${t}</b><span>${d}</span></span></a>${why(w)}</li>`).join('')}</ul></section>
       <section class="panel"><header><h2>Field sync</h2>${why('FD#8814, FD#8458')}</header><table class="tbl mini"><thead><tr><th>User</th><th>Area</th><th>Last sync</th><th>App</th></tr></thead><tbody>${SYNC.map(([n, ar, ls, v, st]) => `<tr onclick="go('#/admin/user')"><td>${n}</td><td class="small muted">${ar}</td><td class="${st === 2 ? 'bad' : st ? 'warnc' : ''}">${ls}</td><td class="small ${v !== '18.3.0' ? 'warnc' : 'muted'}">${v}</td></tr>`).join('')}</tbody></table><p class="small muted foot">Changes you make reach a phone only when it syncs.</p></section>
       <section class="panel"><header><h2>Recent changes</h2>${why('FD#8259, FD#8601')}</header><ol class="log">${CHANGES.map(([w, who, verb, what, h]) => `<li><span class="lw">${w}</span><span><b>${who}</b> ${verb} <a href="${h}">${what}</a></span></li>`).join('')}</ol></section>
-    </div>
+    </div>` : insightsOff()}
   </main>`);
 
 /* every ask from Notion and the GitHub boards that this demo builds, and the page that shows it */

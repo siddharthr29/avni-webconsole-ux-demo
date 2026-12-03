@@ -1,6 +1,6 @@
-/* Create App items that were placeholder lists: real columns and believable rows (Arjun audit: "15 pages show Checklist 1/2/3").
+/* Create App items that were placeholder lists: real columns and believable rows (Client audit: "15 pages show Checklist 1/2/3").
    Three of them are single settings screens in Avni, not lists, so they get settings pages. */
-const listing = (id, title, sub, notes, cols, rows, opts) => (a) => improved(['Real columns and example rows, instead of placeholder rows [Arjun audit]', ...notes]) + listPage('appdesigner', id, title, sub, cols, rows, opts);
+const listing = (id, title, sub, notes, cols, rows, opts) => (a) => improved(['Real columns and example rows, instead of placeholder rows [Client audit]', ...notes]) + listPage('appdesigner', id, title, sub, cols, rows, opts);
 
 PAGES.appdesigner.myDashboardFilters = listing('mdf', 'My Dashboard Filters', 'Filters shown above the dashboard on the phone.', ['The order here is the order on the phone'],
   ['Filter', 'Type', 'Subject type', 'Order'], [['Village', 'Address', 'Individual', '1'], ['Program', 'Program', 'Individual', '2'], ['Visit due date', 'Due date', 'Individual', '3'], ['Gender', 'Gender', 'Individual', '4']]);
@@ -14,7 +14,7 @@ PAGES.appdesigner.relationshiptype = listing('relt', 'Relationship Types', 'Pair
   ['Person A is', 'Person B is'], [['Mother', 'Son'], ['Mother', 'Daughter'], ['Father', 'Son'], ['Father', 'Daughter'], ['Husband', 'Wife']]);
 PAGES.appdesigner.video = listing('vid', 'Video Playlist', 'Training videos that field users can watch in the app.', ['Shows how many times each video was opened, so you know what is used'],
   ['Title', 'Length', 'Language', 'Opened'], [['How to register a pregnancy', '4:12', 'Marathi', '138'], ['Doing an ANC visit', '6:05', 'Marathi', '97'], ['Syncing your phone', '2:40', 'Marathi', '211'], ['Growth monitoring', '5:31', 'Hindi', '44']]);
-PAGES.appdesigner.reportingViews = (a) => improved(['Real columns and example rows, instead of placeholder rows [Arjun audit]', 'Shows when each view was last refreshed, so a mismatch with the app can be explained [FD#7570, FD#6804]']) +
+PAGES.appdesigner.reportingViews = (a) => improved(['Real columns and example rows, instead of placeholder rows [Client audit]', 'Shows when each view was last refreshed, so a mismatch with the app can be explained [FD#7570, FD#6804]']) +
   listPage('appdesigner', 'rv', 'Reporting Views', 'Database views that reports and Metabase read from.', ['View', 'Built from', 'Columns', 'Last refreshed'], [['individual_pregnancy_anc', 'ANC Visit', '42', 'Today, 06:00'], ['individual_child_growth_monitoring', 'Growth Monitoring', '18', 'Today, 06:00'], ['individual_pregnancy_delivery', 'Delivery', '24', 'Today, 06:00'], ['household', 'Household Registration', '9', 'Today, 06:00']], { create: false, extra: `<button class="btn" onclick="toast('Views refreshed. Metabase shows the new data in a few minutes.')">${icon('sync')}Refresh views now</button>` });
 PAGES.appdesigner.applicationMenu = listing('am', 'Application Menu', 'Extra items in the phone app’s menu.', [],
   ['Menu item', 'Opens', 'Shows for', 'Order'], [['Call helpline', 'Phone call: 1800 123 4567', 'Everyone', '1'], ['Training videos', 'Video Playlist', 'ASHA', '2'], ['Report a problem', 'Support form', 'Everyone', '3']]);

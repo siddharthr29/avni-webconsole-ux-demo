@@ -116,7 +116,7 @@ function createDialog(what) {
 function confirmVoid(what, then) {
   dialog(`<div class="dh"><h3>Void ${what}?</h3></div><div class="db"><p>It will be hidden from lists and phones on their next sync. Data is kept and can be restored.</p></div><div class="df"><button class="btn" onclick="closeDialog()">Cancel</button><button class="btn danger" id="cv">Void</button></div>`, (d) => { $('#cv', d).onclick = () => { closeDialog(); then && then(); toast(`${what} voided`, () => toast(`${what} restored`)); }; });
 }
-function account() { dialog(`<div class="dh"><h3>${ORG.user}</h3><button class="btn ghost sm" onclick="closeDialog()">${icon('x')}</button></div><div class="db"><div class="kv"><dt>Organisation</dt><dd>${ORG.name}</dd><dt>Environment</dt><dd>Dev</dd></div><hr class="soft"><div class="row"><button class="toggle ${localStorage.getItem('avni-notes') === 'off' ? '' : 'on'}" onclick="toggleNotes()"></button><span>Show “Improved on this page” notes</span></div><div class="row" style="margin-top:10px"><button class="toggle ${localStorage.getItem('avni-empty') === '1' ? 'on' : ''}" onclick="toggleEmpty()"></button><span>Show as a new organisation (no data), to see empty states</span></div></div><div class="df"><button class="btn" onclick="closeDialog();toast('Password change link sent')">Change password</button><button class="btn danger" onclick="closeDialog();toast('Logged out (demo)')">Log out</button></div>`); }
+function account() { dialog(`<div class="dh"><h3>${ORG.user}</h3><button class="btn ghost sm" onclick="closeDialog()">${icon('x')}</button></div><div class="db"><div class="kv"><dt>Organisation</dt><dd>${ORG.name}</dd><dt>Environment</dt><dd>Dev</dd></div><p style="margin:12px 0 0"><a href="#/superadmin/home" onclick="closeDialog()">Super admin view, for Samanvay staff ›</a></p><hr class="soft"><div class="row"><button class="toggle ${localStorage.getItem('avni-notes') === 'off' ? '' : 'on'}" onclick="toggleNotes()"></button><span>Show “Improved on this page” notes</span></div><div class="row" style="margin-top:10px"><button class="toggle ${localStorage.getItem('avni-empty') === '1' ? 'on' : ''}" onclick="toggleEmpty()"></button><span>Show as a new organisation (no data), to see empty states</span></div></div><div class="df"><button class="btn" onclick="closeDialog();toast('Password change link sent')">Change password</button><button class="btn danger" onclick="closeDialog();toast('Logged out (demo)')">Log out</button></div>`); }
 
 /* ---------- Avni Autopilot (exists today as the floating button) ---------- */
 function autopilot() {
@@ -130,7 +130,7 @@ function autopilot() {
 /* ---------- router ---------- */
 function go(h) { location.hash = h; }
 function render() {
-  const parts = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
+  const parts = (location.hash.replace(/^#\/?/, '') || 'about').split('/');
   const fn = ROUTES[parts[0]] || ROUTES.home;
   $('#toast').classList.remove('show');
   $('#root').innerHTML = fn(parts.slice(1));
@@ -144,6 +144,9 @@ function start() {
   $('#fab').onclick = autopilot;
   $('#scrim').addEventListener('click', (e) => { if (e.target.id === 'scrim') closeDialog(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDialog(); $('#drawer').classList.remove('open'); } });
+  /* a visitor's first page in a session is the About page, even from a shared #/home link; deep links to other pages still open as given */
+  if (!sessionStorage.getItem('avni-seen') && /^#?\/?(home)?$/.test(location.hash)) history.replaceState(null, '', '#/about');
+  sessionStorage.setItem('avni-seen', '1');
   window.addEventListener('hashchange', render); render();
 }
 
@@ -172,7 +175,7 @@ function improved(points) {
   const fmt = (p) => p.replace(/\[([^\]]+)\]/g, (_, t) => t.split(/,\s*/).map(src).join(''));
   const n = points.reduce((k, p) => k + (p.match(/\[[^\]]+\]/g) || []).length, 0);
   const line = (p) => { const tags = (p.match(/\[([^\]]+)\]/g) || []).flatMap((m) => m.slice(1, -1).split(/,\s*/)); return tags.length && tags.every((t) => SHIPPED.has(t.trim())) ? `<li class="shipped-line"><b>Already in Avni</b> · ${fmt(p)}</li>` : `<li>${fmt(p)}</li>`; };
-  return `<details class="callout imp" open><summary><b>On this page</b><span class="small muted">${n ? `${n} client / board ask${n > 1 ? 's' : ''} built in · ` : ''}same screens and names as today · click to hide</span></summary><ul>${points.map(line).join('')}</ul></details>`;
+  return `<details class="callout imp" ${localStorage.getItem('avni-imp-open') === '1' ? 'open' : ''} ontoggle="localStorage.setItem('avni-imp-open', this.open ? '1' : '0')"><summary><b>On this page</b><span class="small muted">${points.length} change${points.length > 1 ? 's' : ''}${n ? ` · ${n} from client and board asks` : ''}</span></summary><ul>${points.map(line).join('')}</ul></details>`;
 }
 function toggleNotes() { localStorage.setItem('avni-notes', localStorage.getItem('avni-notes') === 'off' ? 'on' : 'off'); closeDialog(); render(); }
 

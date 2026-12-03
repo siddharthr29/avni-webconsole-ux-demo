@@ -13,7 +13,7 @@ const PEOPLE = [
   ['Hari Budhar', 'Male', 29, 'Bhovadi', '—', '', '1044', '9822001105', { 'Registration › Wife': 'Sapna Hari Budhar' }, '2026-10-02'],
 ];
 const maskPhone = (p) => p ? (ME.phonePerm ? p : `${p.slice(0, 2)}••••••${p.slice(-2)}`) : '—';
-const deaTabs = (cur) => `<div class="tabsbar" style="margin-top:0">${[['search', 'Search'], ['register', 'Register'], ['approvals', `Approvals <span class="tag warn">${APPROVALS.filter((x) => x.level < 3 && !x.rej).length}</span>`], ['attendance', 'Attendance']].map(([id, l]) => `<button class="${id === cur ? 'on' : ''}" onclick="go('#/app/${id}')">${l}</button>`).join('')}</div>`;
+const deaTabs = (cur) => deaNav(cur); /* the tab bar lives in dea2.js: Search, Due work, Entries, Duplicates, Approvals, Attendance */
 const deaCrumb = (...parts) => `<div class="crumbs"><a href="#/home">Home</a> <span>›</span> <a href="#/app">Data Entry App</a>${parts.map((p, i) => ` <span>›</span> ${i < parts.length - 1 ? p : `<span>${p}</span>`}`).join('')}</div>`;
 const scopeBar = () => `<div class="callout" style="margin-bottom:12px">${icon('lock')}<div>You see people in <b>${ME.catchment}</b> only (${ME.villages.join(', ')}), as on your phone. Phone numbers are hidden: your user group does not have <i>View phone number</i>. <a href="#" onclick="ME.phonePerm=!ME.phonePerm;render();return false">Demo: ${ME.phonePerm ? 'remove' : 'give'} that permission</a></div></div>`;
 

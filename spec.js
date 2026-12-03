@@ -99,7 +99,7 @@ const SPEC = [
     perf: ['Export is built in memory twice (zip + copy) and again per Review click: stream large exports (StreamingResponseBody)', 'A one-transaction dry run holds metadata locks: run it on the job thread'],
     rollout: ['Changing the catchment default to merge is a behaviour change: release note'], tests: ['Bundle round trip with catchments; dry run reports the same failures as the real run'], effort: { web: 1, server: 12 }, phase: 2 },
 
-  { area: 'Create App', id: 'B8', title: 'Scoping questionnaire → app, built as a bundle in the browser', status: 'New', why: 'Ask 3 Dec 2026, Arjun audit',
+  { area: 'Create App', id: 'B8', title: 'Scoping questionnaire → app, built as a bundle in the browser', status: 'New', why: 'Ask 3 Dec 2026, Client audit',
     exists: ['Every entity has a create endpoint, and the whole app goes in as a bundle through /import/new', 'The AI path (avni-autopilot, external) also builds a bundle and uploads it'],
     build: { web: ['Wizard writes a JSON model; buildBundle(model) (pure, unit-tested against a known-good bundle) produces the export’s files in its order; jszip is already a dependency', 'Then the existing Review and upload (with B7 dry run)'], server: ['None; optional contract round-trip test'] },
     perf: ['One upload job; a 5-form, 300-concept app imports in under a minute'], rollout: ['Bundle JSON shapes are internal contracts: pin to the *BundleContract classes and test the round trip each release'], tests: ['Generated bundle imports into an empty org and re-exports identically'], effort: { web: 7, server: 2 }, phase: 2 },
@@ -214,7 +214,7 @@ route('spec', () => {
 
     ${typeof REVIEW !== 'undefined' ? `<section id="sp-SpecReview"><h2>Spec review (product-ops /spec-review) and open decisions</h2><p>${esc(REVIEW.verdict)}</p>
       <table class="tbl"><thead><tr><th>Finding</th><th>Problem</th><th>Fixed by</th></tr></thead><tbody>${REVIEW.rows.map(([i, p, f]) => `<tr><td class="mono">${i}</td><td>${esc(p)}</td><td>${esc(f)}</td></tr>`).join('')}</tbody></table>
-      <h3 style="margin:18px 0 8px;font-size:16px">Decisions for the product owner</h3><table class="tbl"><thead><tr><th></th><th>Question</th><th>Proposed</th></tr></thead><tbody>${REVIEW.decisions.map(([i, q, a]) => `<tr><td class="mono">${i}</td><td>${esc(q)}</td><td>${esc(a)}</td></tr>`).join('')}</tbody></table></section>` : ''}
+      <h3 style="margin:16px 0 8px">Decisions for the product owner</h3><table class="tbl"><thead><tr><th></th><th>Question</th><th>Proposed</th></tr></thead><tbody>${REVIEW.decisions.map(([i, q, a]) => `<tr><td class="mono">${i}</td><td>${esc(q)}</td><td>${esc(a)}</td></tr>`).join('')}</tbody></table></section>` : ''}
     <section id="sp-Review"><h2>Review checklist, answered</h2><table class="tbl"><thead><tr><th>Question</th><th>Answer in this spec</th></tr></thead><tbody>${[
       ['Which existing entity, endpoint or setting does this copy?', 'Named in “What exists today” for every item; new tables only in B5 and C2.'],
       ['How many rows, how much sync, how long on screen for the largest org?', '“Performance and scale” per item; sizing on a generated 1M-subject org and the largest real org before go-live.'],

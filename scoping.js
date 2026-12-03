@@ -78,7 +78,7 @@ function drawScoping() {
   $$('[data-st]').forEach((li) => li.onclick = () => { S.step = +li.dataset.st; drawScoping(); });
   const [key, title, sheet, tab, help] = STEPS[S.step];
   S.sheet = sheet;
-  $('#scq').innerHTML = `<p class="small muted" style="margin:0">Step ${S.step + 1} of ${STEPS.length} · fills <b>${sheet}${tab ? ' › ' + tab : ''}</b>${plainLine(sheet, tab, key)}</p><h2 style="margin:4px 0 4px;font-size:22px">${title}</h2><p class="muted" style="margin:0 0 16px">${help}</p><div id="scbody">${stepBody(key)}</div><div id="scprob"></div>
+  $('#scq').innerHTML = `<p class="small muted" style="margin:0">Step ${S.step + 1} of ${STEPS.length} · fills <b>${sheet}${tab ? ' › ' + tab : ''}</b>${plainLine(sheet, tab, key)}</p><h2 style="margin:4px 0">${title}</h2><p class="muted" style="margin:0 0 16px">${help}</p><div id="scbody">${stepBody(key)}</div><div id="scprob"></div>
     <div class="row" style="justify-content:space-between;margin-top:20px;border-top:1px solid var(--line);padding-top:14px"><button class="btn" id="scback" ${S.step ? '' : 'disabled'}>‹ Back</button>${key === 'review' ? `<button class="btn primary" id="sccreate">Create app</button>` : `<button class="btn primary" id="scnext">Next: ${STEPS[S.step + 1][1]} ›</button>`}</div>`;
   wireStep(key);
   $('#scback').onclick = () => { S.step--; drawScoping(); };
@@ -208,7 +208,7 @@ function createFromScoping() {
     $('#csf').innerHTML = `<button class="btn" onclick="closeDialog();downloadSheets()">${icon('download')}Download sheets</button><button class="btn primary" onclick="closeDialog();go('#/appdesigner/forms')">Open forms</button>`; } }, 350 * (i + 1)));
 }
 
-/* Questions step: one row per question; the "Details" cell shows only what the answer type needs (Arjun, Client audit) */
+/* Questions step: one row per question; the "Details" cell shows only what the answer type needs (Client audit) */
 function qtable(qs) {
   const det = (q, i) => {
     const t = q[2] || 'Text', inp = (j, ph, w) => `<input data-et="q" data-i="${i}" data-j="${j}" value="${esc(q[j] || '')}" placeholder="${ph}" style="width:${w}px">`;
@@ -221,7 +221,7 @@ function qtable(qs) {
   const when = (q, i) => { const e = earlier(i), cur = (q[9] || '').match(/^(.*?) (is not|is) (.*)$/) || []; if (!e.length) return '<span class="small muted">—</span>';
     const src = e.find((x) => x[1] === cur[1]); const ans = src && src[2] === 'Pre added Options' ? (src[8] || '').split(',').map((a) => a.trim()).filter(Boolean) : ['Yes', 'No'];
     return `<span class="qdet"><select data-qw="${i}" data-p="q"><option value="">Always</option>${e.map((x) => `<option ${x[1] === cur[1] ? 'selected' : ''}>${esc(x[1])}</option>`).join('')}</select>${cur[1] ? `<select data-qw="${i}" data-p="op"><option ${cur[2] === 'is' ? 'selected' : ''}>is</option><option ${cur[2] === 'is not' ? 'selected' : ''}>is not</option></select><select data-qw="${i}" data-p="a">${ans.map((a) => `<option ${a === cur[3] ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>` : ''}</span>`; };
-  return `<div class="et-wrap"><table class="et"><thead><tr><th>Page</th><th>Question</th><th>Answer type</th><th>Must answer</th><th>Details</th><th>Show when ${why('Arjun audit, Client audit')}</th><th></th></tr></thead><tbody>${qs.map((q, i) => `<tr>
+  return `<div class="et-wrap"><table class="et"><thead><tr><th>Page</th><th>Question</th><th>Answer type</th><th>Must answer</th><th>Details</th><th>Show when ${why('Client audit, Client audit')}</th><th></th></tr></thead><tbody>${qs.map((q, i) => `<tr>
     <td><input data-et="q" data-i="${i}" data-j="0" value="${esc(q[0] || '')}" placeholder="Page" style="width:110px"></td><td><input data-et="q" data-i="${i}" data-j="1" value="${esc(q[1] || '')}" placeholder="Question" style="min-width:170px"></td>
     <td><select data-et="q" data-i="${i}" data-j="2" data-redraw="1">${DTYPES.map((d) => `<option ${d === (q[2] || 'Text') ? 'selected' : ''}>${d}</option>`).join('')}</select></td>
     <td><select data-et="q" data-i="${i}" data-j="3"><option ${q[3] === 'Yes' ? 'selected' : ''}>Yes</option><option ${q[3] !== 'Yes' ? 'selected' : ''}>No</option></select></td>

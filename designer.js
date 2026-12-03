@@ -1,3 +1,5 @@
+/* form types as the live Forms list words them (not the internal enum) */
+const FTYPE = { IndividualProfile: 'Subject registration', ProgramEnrolment: 'Program enrolment', ProgramExit: 'Program exit', ProgramEncounter: 'Program encounter', ProgramEncounterCancellation: 'Program encounter cancellation', Encounter: 'Encounter', IndividualEncounterCancellation: 'Encounter cancellation', ChecklistItem: 'Checklist item' };
 /* CREATE APP (App Designer): same 23 menu items, same form designer structure
    (form → pages/groups → questions, each with Details and Rules; form-level Rules tab). */
 PAGES.appdesigner = { __after: {} };
@@ -21,7 +23,7 @@ const TEMPLATES = [
   { n: 'Water and Sanitation', sector: 'WASH', ic: 'drop', subj: ['Household', 'Water point'], progs: [], forms: ['Household Registration', 'Toilet Survey', 'Water Point Inspection'], cards: 3, used: 9 },
 ];
 PAGES.appdesigner.templates = () => head('appdesigner', 'Templates', 'Start from a ready app and change it. A template adds to your app; it never removes anything.') +
-  improved(['Each template lists what it adds, with its forms, before you apply it', 'Name clashes with your app are shown before applying; the result says exactly what was added, with no false timeout message [avni-webapp#1640, avni-webapp#1708]', 'The template panel closes after applying [avni-webapp#1637]', 'Start the scoping questionnaire from a template, then edit and create: the fastest way from sign-up to an app [Arjun audit]']) +
+  improved(['Each template lists what it adds, with its forms, before you apply it', 'Name clashes with your app are shown before applying; the result says exactly what was added, with no false timeout message [avni-webapp#1640, avni-webapp#1708]', 'The template panel closes after applying [avni-webapp#1637]', 'Start the scoping questionnaire from a template, then edit and create: the fastest way from sign-up to an app [Client audit]']) +
   `<div class="tpl-list">${TEMPLATES.map((t, i) => `<section class="tpl">
     <div class="tpl-h"><span class="tpl-ic">${icon(t.ic)}</span><div><h3>${t.n}</h3><p class="small muted">${t.sector} · used by ${t.used} organisations</p></div></div>
     <dl class="tpl-n"><div><dt>Subject types</dt><dd>${t.subj.length}</dd></div><div><dt>Programs</dt><dd>${t.progs.length}</dd></div><div><dt>Forms</dt><dd>${t.forms.length}</dd></div><div><dt>Cards</dt><dd>${t.cards}</dd></div></dl>
@@ -46,16 +48,16 @@ function applyTemplate(t) {
 PAGES.appdesigner.subjectType = () => improved(['Shows the programs and forms each subject type uses.']) +
   listPage('appdesigner', 'st', 'Subject Types', '', ['Name', 'Type', 'Programs', 'Registration form'], [['Individual', 'Person', 'Pregnancy, PNC, Child', 'Individual Registration'], ['Household', 'Household', '—', 'Household Registration']]);
 PAGES.appdesigner.program = () => improved(['Colour swatch and enrolment form on the list, so you can tell programs apart.']) +
-  listPage('appdesigner', 'pr', 'Programs', '', ['Name', 'Colour', 'Subject type', 'Enrolment form'], [['Pregnancy', '<span class="tag" style="background:#F8D8E4;color:#8C2252">Pink</span>', 'Individual', 'Pregnancy Enrolment'], ['PNC', '<span class="tag info">Blue</span>', 'Individual', 'PNC Enrolment'], ['Child', '<span class="tag ok">Green</span>', 'Individual', 'Child Enrolment']]);
+  listPage('appdesigner', 'pr', 'Programs', '', ['Name', 'Colour', 'Subject type', 'Enrolment form'], [['Pregnancy', '<span class="swatch" style="--c:#C2185B"></span>Pink', 'Individual', 'Pregnancy Enrolment'], ['PNC', '<span class="swatch" style="--c:#1565C0"></span>Blue', 'Individual', 'PNC Enrolment'], ['Child', '<span class="swatch" style="--c:#2E7D32"></span>Green', 'Individual', 'Child Enrolment']]);
 PAGES.appdesigner.encounterType = () => listPage('appdesigner', 'et', 'Encounter Types', '', ['Name', 'Program', 'Form'], [['ANC', 'Pregnancy', 'ANC Visit'], ['Delivery', 'Pregnancy', 'Delivery'], ['PNC', 'PNC', 'PNC Visit'], ['Growth Monitoring', 'Child', 'Growth Monitoring'], ['Home Visit', '—', 'Home Visit']]);
 
 PAGES.appdesigner.forms = (a) => a[0] ? formDesigner(decodeURIComponent(a[0])) : improved(['Filter by form type and program with chips; search by name [avni-webapp#1461]', 'Click a row to open the form.', 'Approval and rejection forms can be mapped to a visit type or program [avni-webapp#1805, avni-webapp#1807]']) +
-  listPage('appdesigner', 'forms', 'Forms', '', ['Name', 'Form Type', 'Subject Type', 'Program', 'Encounter Type', 'Last modified'], FORMS, {
+  listPage('appdesigner', 'forms', 'Forms', '', ['Name', 'Form Type', 'Subject Type', 'Program', 'Encounter Type', 'Last modified'], FORMS.map((f) => [f[0], FTYPE[f[1]] || f[1], ...f.slice(2)]), {
     open: (id) => go(`#/appdesigner/forms/${encodeURIComponent(id)}`),
     filters: ['All', 'Registration', 'Enrolment', 'Encounter', 'Exit'].map((f, i) => `<button class="chip ${i ? '' : 'on'}" data-ff="${f}">${f}</button>`).join('') });
 PAGES.appdesigner.__after.forms = (a) => {
   if (a[0]) return wireDesigner();
-  $$('[data-ff]').forEach((c) => c.onclick = () => { $$('[data-ff]').forEach((x) => x.classList.remove('on')); c.classList.add('on'); const m = { All: '', Registration: 'Profile', Enrolment: 'Enrolment', Encounter: 'Encounter', Exit: 'Exit' }[c.dataset.ff]; LISTS.forms.rows = FORMS.filter((r) => r[1].includes(m)); drawList('forms'); });
+  $$('[data-ff]').forEach((c) => c.onclick = () => { $$('[data-ff]').forEach((x) => x.classList.remove('on')); c.classList.add('on'); const m = { All: '', Registration: 'Profile', Enrolment: 'Enrolment', Encounter: 'Encounter', Exit: 'Exit' }[c.dataset.ff]; LISTS.forms.rows = FORMS.filter((r) => r[1].includes(m)).map((f) => [f[0], FTYPE[f[1]] || f[1], ...f.slice(2)]); drawList('forms'); });
 };
 
 /* the form designer: same structure as today (form → pages → questions; Details and Rules per question; form Rules tab) */
@@ -80,7 +82,7 @@ const TYPES = ['Text', 'Numeric', 'Date', 'Coded', 'ImageV2', 'PhoneNumber', 'Lo
 const ruleText = (e) => [e.noFuture && 'not in the future', e.after && `not before “${e.after}”`, e.within && `within the last ${e.within} days`, e.lo != null && e.hi != null && `between ${e.lo} and ${e.hi}${e.unit ? ' ' + e.unit : ''}`, e.less && `less than “${e.less}”`, e.excl && `“${e.excl}” cannot be picked with other answers`].filter(Boolean);
 function formDesigner(name) {
   const f = FORMS.find((x) => x[0] === name) || FORMS[2];
-  return head('appdesigner', f[0], `${f[1]} · ${f[2]}${f[3] !== '—' ? ' · ' + f[3] : ''}${f[4] !== '—' ? ' · ' + f[4] : ''}`, `<span class="small muted" id="draft"></span><button class="btn" id="lint">${icon('check')}Check this form</button><button class="btn" id="hist">${icon('clock')}History</button><button class="btn" id="pv">${icon('phone')}Preview</button><button class="btn primary" id="fsave">${icon('ok')}Save</button>`) +
+  return head('appdesigner', f[0], `${FTYPE[f[1]] || f[1]} · ${f[2]}${f[3] !== '—' ? ' · ' + f[3] : ''}${f[4] !== '—' ? ' · ' + f[4] : ''}`, `<span class="small muted" id="draft"></span><button class="btn" id="lint">${icon('check')}Check this form</button><button class="btn" id="hist">${icon('clock')}History</button><button class="btn" id="pv">${icon('phone')}Preview</button><button class="btn primary" id="fsave">${icon('ok')}Save</button>`) +
     improved(['Drag questions to reorder them, within a page or a question group [avni-webapp#1781]', 'Add a question by reusing an existing concept (with “used in N forms”) or making a new one [avni-webapp#1461]', 'Checks are picked, not coded: not in the future, not before another date, between limits, “None” alone; JavaScript still one click away', 'Photo questions (ImageV2) have the Guided camera switch, also inside question groups [avni-webapp#1793, avni-product#1888, avni-webapp#1508]', 'Hidden concepts are marked on every question that uses them [avni-webapp#1810]', 'Timed page: start time and stay time are back in page settings [avni-webapp#1858]', 'Unsaved work is kept on this computer if the network drops [avni-webapp#1821]']) +
     `<div class="tabsbar"><button data-ft="details" class="on">Details</button><button data-ft="rules">Rules</button></div><div id="fdbody"></div>`;
 }
