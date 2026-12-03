@@ -149,8 +149,14 @@ function start() {
 
 /* ---------- "What's improved here" note (toggle in the account menu; on by default for reviewers) ---------- */
 /* source chips: GitHub issue (repo#n), Freshdesk ticket (FD#n), private product-ops card (ops#n), Notion page, or an audit persona */
+/* closed GitHub issues and tickets fixed by a release, per the avni-upstream code and board on 3 Dec 2026: already in Avni */
+const SHIPPED = new Set(["avni-product#1901", "avni-webapp#1397", "avni-webapp#1461", "avni-webapp#1752", "avni-webapp#1758", "avni-webapp#1766", "avni-webapp#1769", "avni-webapp#1779", "avni-webapp#1781", "avni-webapp#1782", "avni-webapp#1793", "avni-webapp#1797", "avni-webapp#1805", "avni-webapp#1807", "avni-webapp#1810", "avni-webapp#1821", "avni-webapp#1827", "avni-webapp#1830", "avni-webapp#1843", "avni-webapp#1848", "FD#8238", "FD#8040", "FD#7135", "FD#7308", "FD#7074", "FD#7358", "FD#7048", "FD#8687", "FD#6742", "FD#6294", "FD#7044", "FD#7621", "FD#7997", "FD#7842", "In-product"]);
 function src(t) {
   t = t.trim();
+  if (SHIPPED.has(t)) return src0(t).replace('class="src', 'class="src shipped').replace(/title="[^"]*"/, 'title="Already in Avni (closed or released)"').replace('>' + t + '<', '>✓ ' + (t === 'In-product' ? 'In Avni' : t) + '<');
+  return src0(t);
+}
+function src0(t) {
   let m = t.match(/^(avni-webapp|avni-product)#(\d+)$/);
   if (m) return `<a class="src gh" href="https://github.com/avniproject/${m[1]}/issues/${m[2]}" target="_blank" rel="noopener" title="GitHub issue">${t}</a>`;
   m = t.match(/^FD#(\d+)$/);
@@ -165,7 +171,8 @@ function improved(points) {
   if (localStorage.getItem('avni-notes') === 'off') return '';
   const fmt = (p) => p.replace(/\[([^\]]+)\]/g, (_, t) => t.split(/,\s*/).map(src).join(''));
   const n = points.reduce((k, p) => k + (p.match(/\[[^\]]+\]/g) || []).length, 0);
-  return `<details class="callout imp" open><summary><b>On this page</b><span class="small muted">${n ? `${n} client / board ask${n > 1 ? 's' : ''} built in · ` : ''}same screens and names as today · click to hide</span></summary><ul>${points.map((p) => `<li>${fmt(p)}</li>`).join('')}</ul></details>`;
+  const line = (p) => { const tags = (p.match(/\[([^\]]+)\]/g) || []).flatMap((m) => m.slice(1, -1).split(/,\s*/)); return tags.length && tags.every((t) => SHIPPED.has(t.trim())) ? `<li class="shipped-line"><b>Already in Avni</b> · ${fmt(p)}</li>` : `<li>${fmt(p)}</li>`; };
+  return `<details class="callout imp" open><summary><b>On this page</b><span class="small muted">${n ? `${n} client / board ask${n > 1 ? 's' : ''} built in · ` : ''}same screens and names as today · click to hide</span></summary><ul>${points.map(line).join('')}</ul></details>`;
 }
 function toggleNotes() { localStorage.setItem('avni-notes', localStorage.getItem('avni-notes') === 'off' ? 'on' : 'off'); closeDialog(); render(); }
 

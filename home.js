@@ -26,7 +26,7 @@ const CHANGES = [
   ['28 Nov, 09:30', 'Pooja Kadu', 'published', 'News: Training on 10 Dec', '#/broadcast/news'],
 ];
 route('home', () => `${appbar()}<main class="home" id="main">
-    <div class="home-h"><div><h1>${ORG.name}</h1><p>${ORG.user} · Administrators</p></div><span class="sp"></span><a class="small" href="#/asks">Why each change is here (${ASKS.length})</a></div>
+    <div class="home-h"><div><h1>${ORG.name}</h1><p>${ORG.user} · Administrators</p></div><span class="sp"></span><a class="small" href="#/spec" style="margin-right:16px">Tech spec and implementation plan</a><a class="small" href="#/asks">Why each change is here (${ASKS.length})</a></div>
     <div class="cards10">${APPS.map((a) => { const [t, h, warn] = STATUS[a.id]; return `<div class="c10"><a class="c10-main" href="#/${a.id}"><span class="bigic">${icon(a.ic)}</span><h3>${a.name}</h3><p>${a.d}</p></a><a class="st ${warn ? 'warn' : ''}" href="${h}">${t}</a></div>`; }).join('')}</div>
     <div class="work">
       <section class="panel"><header><h2>Needs a look</h2><span class="small muted">${ATTN.length} items</span></header><ul class="attn">${ATTN.map(([ic, t, d, h, w]) => `<li><a href="${h}"><span class="ai">${icon(ic)}</span><span class="at"><b>${t}</b><span>${d}</span></span></a>${why(w)}</li>`).join('')}</ul></section>
@@ -85,5 +85,5 @@ const ASKS = [
 ];
 route('asks', () => `${appbar()}<main class="home" id="main"><div class="crumbs"><a href="#/home">Home</a> <span>›</span> <span>Asks in this demo</span></div>
   <div class="page-h"><div><h1>Client and product-board asks in this demo</h1><p>From the Notion client pages and the avni-product, avni-webapp and product-ops boards. Each row opens the screen that shows it. Screens, menus and names are otherwise as today.</p></div></div>
-  <div class="table-wrap"><table class="tbl"><thead><tr><th>Source</th><th>Ask</th><th>From</th><th></th></tr></thead><tbody>${ASKS.map(([s, t, w, r]) => `<tr onclick="go('${r}')"><td style="white-space:nowrap">${s.split(/,\s*/).map(src).join('')}</td><td>${t}</td><td class="small muted">${w}</td><td><a class="btn sm" href="${r}">Open</a></td></tr>`).join('')}</tbody></table></div></main>`,
+  <div class="table-wrap"><table class="tbl"><thead><tr><th>Source</th><th>Ask</th><th>Status</th><th>From</th><th></th></tr></thead><tbody>${ASKS.map(([s, t, w, r]) => `<tr onclick="go('${r}')"><td style="white-space:nowrap">${s.split(/,\s*/).map(src).join('')}</td><td>${t}</td><td>${s.split(/,\s*/).every((x) => SHIPPED.has(x.trim())) ? '<span class="tag ok">Already in Avni</span>' : s.split(/,\s*/).some((x) => SHIPPED.has(x.trim())) ? '<span class="tag">Partly in Avni</span>' : '<span class="tag info">New</span>'}</td><td class="small muted">${w}</td><td><a class="btn sm" href="${r}">Open</a></td></tr>`).join('')}</tbody></table></div></main>`,
   () => $$('a.src[href]').forEach((a) => a.addEventListener('click', (e) => e.stopPropagation())));
