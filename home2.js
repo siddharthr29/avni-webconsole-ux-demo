@@ -76,9 +76,9 @@ function sideRows(k) { const T = SIDE_TABS[k], q = HSIDE.q.toLowerCase(); return
 /* folded by default on laptop screens, where the open panel slides over the page instead of squeezing the cards */
 /* two sidebars, remembered separately: Common tasks starts open everywhere; work panels start folded on laptop screens */
 let SIDE_MODE = 'tasks';
-const sideKey = () => SIDE_MODE === 'work' ? 'avni-hside-min' : 'avni-hside-min-tasks';
-const sideMin = () => { const v = localStorage.getItem(sideKey()); return v === null ? SIDE_MODE === 'work' && window.innerWidth < 1440 : v === '1'; };
-document.addEventListener('click', (e) => { const h = $('.hside:not(.min):not(.hs-taskmode)'); if (h && SIDE_MODE === 'work' && window.innerWidth < 1440 && window.innerWidth > 1100 && !e.target.closest('.hside') && !e.target.closest('[data-hsopen]')) { localStorage.setItem(sideKey(), '1'); render(); } });
+const sideKey = () => SIDE_MODE === 'work' ? 'avni-work-side-folded' : 'avni-hside-min-tasks'; /* new name: ignores a fold saved by the old drawer */
+/* both start open on every screen; folded only when the user folds them */
+const sideMin = () => localStorage.getItem(sideKey()) === '1';
 const sideCount = (k) => k === 'sync' ? SYNC.filter((r) => r[4] >= 1).length : SIDE_TABS[k].rows().length;
 const SIDE_IC = { attn: 'alert', sync: 'sync', changes: 'clock' };
 function homeSide() {

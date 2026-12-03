@@ -915,3 +915,16 @@ body:has(.scrim.open) .guide-btn { display: none; }
 }
 .hs-sec { padding: 10px 14px 4px; font: 600 12px/16px var(--body); color: var(--muted); border-bottom: 0 !important; background: var(--subtle); }
 .h-tasks > header { display: flex; align-items: baseline; gap: 12px; } .h-setup { margin-left: auto; color: var(--blue-d); text-decoration: none; font-weight: 500; } .h-setup:hover { text-decoration: underline; }
+/* work panels also sit beside the cards on laptop screens (no sliding drawer) */
+@media (min-width: 1101px) and (max-width: 1439px) {
+  main.home.home3.has-side:not(.side-min) { grid-template-columns: 260px minmax(0, 1fr); }
+  main.home.home3.has-side:not(.side-min) .hside { position: sticky; top: var(--bar); bottom: auto; height: calc(100vh - var(--bar)); width: auto; box-shadow: none; z-index: auto; }
+}
+/* short laptop screens (under 700 px tall): compact cards, so Home still fits without scrolling */
+@media (max-height: 700px) and (min-width: 1101px) {
+  .home3 .c10-main, .has-side .home3 .c10-main, .has-side .c10-main { flex-direction: row; align-items: center; gap: 10px; min-height: 0; padding: 12px 40px 10px 14px; }
+  .home3 .c10 .bigic { width: 22px; height: 22px; } .home3 .c10 .bigic svg.ic { width: 20px; height: 20px; }
+  .home3 .c10-info { top: 8px; }
+  .home3 .c10 a.st, .home3 .c10 a.st.warn { padding-top: 7px; padding-bottom: 8px; } .home3 .c10 a.st::before, .home3 .c10 a.st.warn::before { top: 13px; }
+  .h3-head, .has-side .h3-head { margin-bottom: 10px; } .has-side .hmain { padding-top: 12px; }
+}
