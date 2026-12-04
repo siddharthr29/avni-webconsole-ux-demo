@@ -133,8 +133,8 @@ const SETUP = [['Answer the scoping questionnaire', '#/appdesigner/scoping', 'sp
 (() => {
   const prev = ROUTES.home, prevAfter = AFTER.home;
   ROUTES.home = (a) => {
-    const work = !EMPTY && insightsFor(ORG_GROUP); SIDE_MODE = work ? 'work' : 'tasks';
-    const off = !insightsFor(ORG_GROUP), tasks = off ? [...TASKS.slice(0, 7), ['Show work panels', 'Admin › User Groups', `#/admin/userGroups/${encodeURIComponent(ORG_GROUP)}`, 'grid']] : TASKS;
+    const work = !EMPTY && homeInsightsOn(); SIDE_MODE = work ? 'work' : 'tasks';
+    const off = !homeInsightsOn(), tasks = off ? [...TASKS.slice(0, 7), ['Show work panels', 'Admin › User Groups', `#/admin/userGroups/${encodeURIComponent(ORG_GROUP)}`, 'grid']] : TASKS;
     /* under the cards: common tasks (a new organisation also gets a link to its set-up steps) */
     const left = `<section class="panel h-tasks"><header><h2>Common tasks</h2>${EMPTY ? `<a class="small h-setup" href="${SETUP[0][1]}">Set up ${esc(ORG.name)}: 0 of ${SETUP.length} done · start</a>` : ''}</header><ul>${tasks.map(([t, s, h, ic]) => `<li><a href="${h}"><span class="ht-ic">${icon(ic)}</span><span><b>${t}</b><span>${s}</span></span></a></li>`).join('')}</ul></section>`;
     return `${appbar()}<main class="home home3 has-side ${sideMin() ? 'side-min' : ''} ${work ? '' : 'tasks-side'}" id="main">${work ? homeSide() : taskSide()}<div class="hmain">

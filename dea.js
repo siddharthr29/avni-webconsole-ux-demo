@@ -23,7 +23,7 @@ route('app', (a) => {
   if (v === 'register' || v === 'visit' || v === 'exit') { WHO = a[1] ? decodeURIComponent(a[1]) : ''; return layout('app', '', formWizard(v === 'register' ? 'register' : v)); }
   if (v === 'approvals') return layout('app', '', approvalsPage());
   if (v === 'attendance') return layout('app', '', attendancePage());
-  return layout('app', '', deaCrumb('Search') + `<div class="page-h"><div><h1>Search</h1></div></div>` + deaTabs('search') +
+  return layout('app', '', deaCrumb('Find a person') + `<div class="page-h"><div><h1>Find a person</h1></div></div>` + deaTabs('search') +
     improved(['Search All across names, IDs, phone numbers and answers [In-product]', 'New: each result says where Search All matched (name, ID, phone or which answer) [avni-webapp#1850, avni-product#1917, ops#265]', 'Filter by program and village; exited enrolments are tagged “Exited” [avni-webapp#1797, avni-webapp#1843]', 'Every column sorts; age sorts as a number [avni-product#1917, avni-webapp#1397]', 'Only people in your catchment, and phone numbers only with a permission, same as the phone. Needs a server change: web search does not filter by catchment today [avni-product#1854, ops#264]', 'Works at phone width [Notion: Webapp Responsive on Mobile]']) + scopeBar() +
     `<div class="dea-search"><aside class="card"><h3>Filters</h3>${field({ k: 'st', l: 'Subject type', type: 'select', opts: ['Individual', 'Household'] })}${field({ k: 'prg', l: 'Program', type: 'select', opts: ['Any', 'Pregnancy', 'Child', 'Not enrolled'] })}${field({ k: 'vil', l: 'Village', type: 'select', opts: ['Any', ...ME.villages] })}${field({ k: 'gen', l: 'Gender', type: 'select', opts: ['Any', 'Female', 'Male'] })}${field({ k: 'reg', l: 'Registered after', type: 'date' })}<label class="row small" style="margin:4px 0 12px"><input type="checkbox" id="exi" checked> Include exited enrolments</label><button class="btn ghost sm" id="reset">Reset filters</button></aside>
      <div><label class="ask" style="max-width:none;margin:0 0 10px">${icon('search')}<input id="sq" placeholder="Search All: name, ID, phone or any answer (try “Mokhada PHC” or “Hari”)"></label><div id="sres"></div></div></div>`);
@@ -72,7 +72,7 @@ function subjectDash(name) {
   const visits = [['ANC 2', 'Overdue since 28 Nov', 'bad'], ['ANC 3', 'Due 12 Dec', 'info']];
   const done = [['ANC 2 (unplanned)', '1 Dec 2026', 'Sunita Bhoir', 'Waiting for approval'], ['ANC 1', '30 Oct 2026', 'Sunita Bhoir', 'Approved'], ['Pregnancy Enrolment', '2 Oct 2026', 'Sunita Bhoir', 'Approved']];
   const cancelled = [['ANC 2', '28 Nov 2026', 'Woman not at home (went to her mother’s village)']];
-  return deaCrumb('<a href="#/app">Search</a>', p[0]) +
+  return deaCrumb('<a href="#/app/search">Find a person</a>', p[0]) +
     `<div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span style="width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--leaf);color:var(--forest);font-weight:600;font-size:18px">${p[0].split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
       <div style="flex:1;min-width:220px"><h1 style="margin:0;font-size:20px;font-weight:600">${p[0]}</h1><p class="muted small" style="margin:2px 0 0">${p[1]} · ${p[2]} years · ${p[3]}, Mokhada · ID ${p[6]} · ${maskPhone(p[7])}</p><p class="small muted" style="margin:4px 0 0">Last changed on Sunita Bhoir’s phone, 1 Dec 18:20 · synced 1 Dec 19:02 ${why('FD#8588, FD#8458')}</p></div>
       <button class="thumb" onclick="viewPhoto('${esc(p[0])}', 'Profile picture')" title="Open profile picture">${typeof photo === 'function' ? photo(2) : ''}</button>
@@ -91,9 +91,10 @@ function subjectDash(name) {
 
 /* ---------- forms: Previous / Next, summary, Save; same rules as the phone ---------- */
 const WZ = { page: 0, vals: {} };
+const FACILITIES = ['Not referred', 'Mokhada PHC', 'Mokhada RH', 'Jawhar SDH', 'Jawhar PHC', 'Khodala PHC', 'Kurlod SC', 'Bhovadi SC', 'Vikramgad RH', 'Talasari PHC', 'Dahanu SDH', 'Wada RH', 'Palghar DH', 'Nashik CH', 'Thane CH', 'Mumbai JJ', 'Mumbai KEM', 'Asha Kiran Hospital', 'Sadhana Hospital', 'Mission Hospital Jawhar', 'Mobile Medical Unit 1', 'Mobile Medical Unit 2', 'Anganwadi Bhovadi', 'Anganwadi Kurlod', 'Anganwadi Khodala'];
 const WPAGES = {
   register: { title: 'Individual Registration', pages: [['Basic details', [{ k: 'fn', l: 'First name', req: true }, { k: 'ln', l: 'Last name', req: true }, { k: 'dob', l: 'Date of birth', req: true, type: 'date' }, { k: 'g', l: 'Gender', type: 'select', opts: ['', 'Female', 'Male', 'Other'], req: true }]], ['Address and photo', [{ k: 'vil', l: 'Village', type: 'select', opts: ['', ...ME.villages], req: true }, { k: 'ph', l: 'Phone number', hint: '10 digits' }, { k: 'pic', l: 'Photo of ID proof', type: 'image', req: true }]]] },
-  visit: { title: 'ANC Visit', pages: [['Pregnancy details', [{ k: 'vd', l: 'Visit date', type: 'date', req: true, v0: new Date().toISOString().slice(0, 10), hint: 'Change it when entering a paper form from an earlier day' }, { k: 'lmp', l: 'Last menstrual period', type: 'date', req: true }, { k: 'conf', l: 'Date of pregnancy confirmation', type: 'date', req: true }]], ['Vitals', [{ k: 'wt', l: 'Weight (kg)', type: 'number', req: true }, { k: 'sys', l: 'Systolic BP', type: 'number' }, { k: 'dia', l: 'Diastolic BP', type: 'number' }, { k: 'mcp', l: 'Photo of MCP card', type: 'image', req: true }]]] },
+  visit: { title: 'ANC Visit', pages: [['Pregnancy details', [{ k: 'vd', l: 'Visit date', type: 'date', req: true, v0: new Date().toISOString().slice(0, 10), hint: 'Change it when entering a paper form from an earlier day' }, { k: 'lmp', l: 'Last menstrual period', type: 'date', req: true }, { k: 'conf', l: 'Date of pregnancy confirmation', type: 'date', req: true }]], ['Vitals', [{ k: 'wt', l: 'Weight (kg)', type: 'number', req: true }, { k: 'sys', l: 'Systolic BP', type: 'number' }, { k: 'dia', l: 'Diastolic BP', type: 'number' }, { k: 'mcp', l: 'Photo of MCP card', type: 'image', req: true }]], ['Referral', [{ k: 'ref', l: 'Referred to', list: FACILITIES, hint: `Type to search ${FACILITIES.length} places` }, { k: 'hbscan', l: 'Hb from the camera scan', type: 'phoneonly' }]]] },
   exit: { title: 'Pregnancy Exit', pages: [['Exit', [{ k: 'exd', l: 'Exit date', type: 'date', req: true, v0: '2026-11-30' }, { k: 'exr', l: 'Reason', type: 'select', opts: ['Delivery', 'Abortion', 'Migrated', 'Death'], req: true, v0: 'Delivery' }]]] },
 };
 /* limits come from the form designer (Create App › Forms › ANC Visit), so web data entry enforces exactly what the designer shows */
@@ -110,24 +111,26 @@ const WCHECK = {
   exd: (v) => v && new Date(v) > new Date() ? 'Exit date cannot be in the future' : '',
 };
 function wfield(f) {
+  if (f.type === 'phoneonly') return `<div class="field" style="grid-column:1/-1"><label>${f.l}</label>${note('phoneOnly')}</div>`;
+  if (f.list) return `<div class="field"><label for="f-${f.k}">${f.l}</label><input class="input" id="f-${f.k}" data-k="${f.k}" list="dl-${f.k}" value="${esc(WZ.vals[f.k] || '')}" placeholder="Start typing" autocomplete="off"><datalist id="dl-${f.k}">${f.list.map((o) => `<option value="${esc(o)}">`).join('')}</datalist><span class="hint">${f.hint || ''}</span><div class="err" id="e-${f.k}" hidden></div></div>`;
   if (f.type !== 'image') return field({ ...f, v: WZ.vals[f.k] });
   const has = WZ.vals[f.k];
   return `<div class="field" style="grid-column:1/-1"><label>${f.l}${f.req ? ' <span style="color:var(--clay)">*</span>' : ''}</label><div class="row">${has ? `<span class="ph" style="width:120px;display:block">${typeof photo === 'function' ? photo(3) : ''}</span><span class="small">${has}</span><button type="button" class="btn sm ghost" data-img="${f.k}" data-clear="1">Remove</button>` : `<button type="button" class="btn" data-img="${f.k}">${icon('upload')}Choose photo</button><span class="small muted">JPG or PNG, up to 5 MB. Same question as on the phone.</span>`}</div><div class="err" id="e-${f.k}" hidden></div></div>`;
 }
 function formWizard(kind) {
   const W = WPAGES[kind];
-  return deaCrumb('<a href="#/app">Search</a>', kind === 'register' ? W.title : `<a href="#/app/subject/${encodeURIComponent(WHO || PEOPLE[0][0])}">${esc(WHO || PEOPLE[0][0])}</a>`, ...(kind === 'register' ? [] : [W.title])) +
+  return deaCrumb('<a href="#/app/search">Find a person</a>', kind === 'register' ? W.title : `<a href="#/app/subject/${encodeURIComponent(WHO || PEOPLE[0][0])}">${esc(WHO || PEOPLE[0][0])}</a>`, ...(kind === 'register' ? [] : [W.title])) +
     `<div class="page-h"><div><h1>${W.title}</h1><p id="wsub"></p></div><div class="actions"><button class="btn ghost" onclick="history.back()">Cancel</button></div></div>` +
     improved(['Same pages, rules and checks as the phone, so data entered on the web follows the same logic [Notion: Durga India DEA, ops#261]', 'Wrong values are flagged while typing, not after Save fails [Notion: Goonj demand flows]', 'Image questions show an upload control; a missing mandatory photo is named instead of silently blocking Next [avni-webapp#1801, avni-webapp#1658]', kind === 'exit' ? 'Editing an exit keeps the date already saved [avni-webapp#1825]' : 'Visits go into the approval queue after Save [ops#304]']) +
-    `<div class="card" style="max-width:760px"><div class="stepper" id="wst"></div><div id="wbody"></div><div id="wblock"></div><div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn" id="wprev">‹ Previous</button><button class="btn primary" id="wnext">Next ›</button></div></div>`;
+    (kind === 'register' ? '' : personStrip(WHO || PEOPLE[0][0])) + `<div class="card wz-card"><ol class="wz-steps" id="wst"></ol><div id="wbody"></div><div id="wblock"></div><div class="row" style="justify-content:space-between;margin-top:16px"><button class="btn" id="wprev">‹ Previous</button><button class="btn primary" id="wnext">Next ›</button></div></div>`;
 }
 function wireWizard(kind) {
   const W = WPAGES[kind], n = W.pages.length; WZ.page = 0; WZ.vals = {};
   const all = W.pages.flatMap(([, fs]) => fs); all.forEach((f) => { if (f.v0) WZ.vals[f.k] = f.v0; });
   const errOf = (f) => { const v = WZ.vals[f.k] || ''; return (f.req && !v) ? (f.type === 'image' ? `Add “${f.l}”` : `${f.l} is required`) : (WCHECK[f.k] ? WCHECK[f.k](v, WZ.vals) : ''); };
   const draw = () => {
-    $('#wst').innerHTML = [...W.pages, 'Summary'].map((_, i) => `<span class="${i === WZ.page ? 'on' : i < WZ.page ? 'done' : ''}"></span>`).join('');
-    $('#wsub').textContent = WZ.page < n ? `Page ${WZ.page + 1} of ${n + 1}: ${W.pages[WZ.page][0]}` : `Page ${n + 1} of ${n + 1}: Summary`;
+    $('#wst').innerHTML = [...W.pages.map((p) => p[0]), 'Review and save'].map((t, i) => `<li class="${i === WZ.page ? 'on' : i < WZ.page ? 'done' : ''}" ${i === WZ.page ? 'aria-current="step"' : ''}><span>${i < WZ.page ? '✓' : i + 1}</span>${t}</li>`).join('');
+    $('#wsub').textContent = WZ.page < n ? `Step ${WZ.page + 1} of ${n + 1}: ${W.pages[WZ.page][0]}` : `Step ${n + 1} of ${n + 1}: Review and save`;
     $('#wprev').disabled = WZ.page === 0; $('#wblock').innerHTML = '';
     if (WZ.page < n) {
       $('#wbody').innerHTML = `<h3>${W.pages[WZ.page][0]}</h3><div class="formgrid">${W.pages[WZ.page][1].map(wfield).join('')}</div>`;
@@ -137,7 +140,9 @@ function wireWizard(kind) {
       $('#wnext').textContent = 'Next ›';
     } else {
       const bad = W.pages.flatMap(([pn, fs], pi) => fs.map((f) => [pi, pn, f, errOf(f)])).filter((x) => x[3]);
-      $('#wbody').innerHTML = `<h3>Summary</h3>${bad.length ? `<div class="callout bad">${icon('alert')}<div><b>${bad.length} thing${bad.length > 1 ? 's' : ''} to fix before saving</b><ul style="margin:6px 0 0;padding-left:18px">${bad.map((b) => `<li>${b[3]} · <a href="#" data-goto="${b[0]}">${b[1]}</a></li>`).join('')}</ul></div></div>` : `<div class="callout ok">${icon('ok')}<div>All checks passed.${kind === 'visit' ? ' After saving, this visit goes to Level 1 review.' : ''}</div></div>`}
+      const who0 = kind === 'register' ? 'the new person' : (WHO || PEOPLE[0][0]);
+      const next = `<div class="wz-next"><b>When you save</b>${kind === 'visit' ? note('pending', approverOf()) : ''}${kind === 'register' ? `<p class="dea-note">${icon('users')}<span>The person appears in Find a person straight away.</span></p>` : ''}${note('phoneSync', kind === 'register' ? 'The ASHA for that village' : ashaOf(who0))}</div>`;
+      $('#wbody').innerHTML = `<h3>Review and save</h3>${next}${bad.length ? `<div class="callout bad">${icon('alert')}<div><b>${bad.length} thing${bad.length > 1 ? 's' : ''} to fix before saving</b><ul style="margin:6px 0 0;padding-left:18px">${bad.map((b) => `<li>${b[3]} · <a href="#" data-goto="${b[0]}">${b[1]}</a></li>`).join('')}</ul></div></div>` : `<div class="callout ok">${icon('ok')}<div>All checks passed.${kind === 'visit' ? ' After saving, this visit goes to Level 1 review.' : ''}</div></div>`}
         <dl class="kv" style="margin-top:12px">${all.map((f) => `<dt>${f.l}</dt><dd>${esc(WZ.vals[f.k] || '—')}</dd>`).join('')}</dl>`;
       $$('[data-goto]').forEach((x) => x.onclick = (e) => { e.preventDefault(); WZ.page = +x.dataset.goto; draw(); });
       $('#wnext').textContent = 'Save'; $('#wnext').disabled = bad.length > 0;
@@ -152,7 +157,7 @@ function wireWizard(kind) {
     } else {
       let who = WHO || PEOPLE[0][0];
       if (kind === 'register') { who = `${WZ.vals.fn} ${WZ.vals.ln}`.trim(); const age = Math.floor((new Date() - new Date(WZ.vals.dob)) / 3.15576e10); PEOPLE.unshift([who, WZ.vals.g, age, WZ.vals.vil, '—', '', String(1110 + PEOPLE.length), WZ.vals.ph || '', {}, new Date().toISOString().slice(0, 10)]); }
-      toast(`${W.title} saved for ${who}${kind === 'visit' ? ' · sent for approval' : ''}`); go(`#/app/subject/${encodeURIComponent(who)}`);
+      toast(`${W.title} saved for ${who}. ${kind === 'visit' ? `Waiting for ${approverOf()} to approve. ` : ''}${kind === 'register' ? 'The ASHA for that village gets it' : `${ashaOf(who)}’s phone gets it`} at the next sync.`); go(`#/app/subject/${encodeURIComponent(who)}`);
     }
   };
   draw();
@@ -164,7 +169,7 @@ const APPROVALS = [
   { id: 2, who: 'Sunanda Pardhi', form: 'Pregnancy Enrolment', by: 'Savita Pardhi', on: '1 Dec', level: 1, ans: [['LMP', '20 Sep 2026'], ['First pregnancy?', 'Yes']] },
   { id: 3, who: 'Meena Ravi Wagh', form: 'ANC Visit', by: 'Sunita Bhoir', on: '30 Nov', level: 2, ans: [['Weight', '52 kg'], ['BP', '118/76']] },
   { id: 4, who: 'Lakshmi Gavit', form: 'Individual Registration', by: 'Kavita Dhodi', on: '28 Nov', level: 2, ans: [['Age', '22'], ['Village', 'Khodala']] },
-  { id: 5, who: 'Hari Budhar', form: 'ANC Visit', by: 'Meena Wagh', on: '2 Dec', level: 1, ans: [['Weight', '50 kg'], ['BP', '120/80']] },
+  { id: 5, who: 'Geeta Thakare', form: 'ANC Visit', by: 'Meena Wagh', on: '2 Dec', level: 1, ans: [['Weight', '50 kg'], ['BP', '120/80']] },
 ];
 const REASONS = ['Wrong person', 'Values look wrong', 'Photo missing or unclear', 'Duplicate entry', 'Other'];
 let APSEL = 1;
@@ -219,7 +224,7 @@ function wireAttendance() {
     $('#astate').innerHTML = dp ? `<div class="callout bad" style="margin-bottom:10px">${icon('alert')}<div>${dp}</div></div>` : can ? `<div class="callout warn" style="margin-bottom:10px">${icon('alert')}<div><b>This session was cancelled</b> (${esc(can)}). <button class="btn sm" id="aundo">Undo cancellation</button> ${why('FD#7729')}</div></div>` : ATT.saved[d] ? `<div class="callout" style="margin-bottom:10px">${icon('ok')}<div>Attendance for this date was already saved (${ATT.saved[d]} students). Saving again replaces it.</div></div>` : '';
     const list = STUDENTS.filter((x) => x[1] <= d);
     const blocked = !!dp || !!can;
-    $('#alist').innerHTML = list.filter((x) => x[0].toLowerCase().includes(q)).map(([n, j]) => { const v = st[n] || {}; return `<tr><td><b>${n}</b></td><td class="small">${j}</td><td><div class="row">${['Present', 'Absent'].map((o) => `<button class="chip ${v.p === o ? 'on' : ''}" data-at="${n}" data-v="${o}" ${blocked ? 'disabled' : ''}>${o}</button>`).join('')}</div></td><td>${v.p === 'Absent' ? `<div class="row"><select class="input" style="width:170px" data-rs="${n}">${['', ...ABSENCE].map((r) => `<option ${r === v.r ? 'selected' : ''}>${r}</option>`).join('')}</select>${v.r === 'Other' ? `<input class="input" data-ro="${n}" placeholder="Reason in words" value="${esc(v.o || '')}" style="width:170px">` : ''}</div>` : '<span class="muted small">—</span>'}</td></tr>`; }).join('');
+    $('#alist').innerHTML = list.filter((x) => x[0].toLowerCase().includes(q)).map(([n, j]) => { st[n] = st[n] || { p: 'Present' }; const v = st[n]; /* everyone starts present; tap the absentees */ return `<tr><td><b>${n}</b></td><td class="small">${j}</td><td><div class="row">${['Present', 'Absent'].map((o) => `<button class="chip ${v.p === o ? 'on' : ''}" data-at="${n}" data-v="${o}" ${blocked ? 'disabled' : ''}>${o}</button>`).join('')}</div></td><td>${v.p === 'Absent' ? `<div class="row"><select class="input" style="width:170px" data-rs="${n}">${['', ...ABSENCE].map((r) => `<option ${r === v.r ? 'selected' : ''}>${r}</option>`).join('')}</select>${v.r === 'Other' ? `<input class="input" data-ro="${n}" placeholder="Reason in words" value="${esc(v.o || '')}" style="width:170px">` : ''}</div>` : '<span class="muted small">—</span>'}</td></tr>`; }).join('');
     if (!STUDENTS.length) $('#alist').innerHTML = `<tr><td colspan="4">${emptyState({ ic: 'users', title: 'No students in this class yet', text: 'Enrol students in the class on the phone or upload them; they appear here from the date they joined.', actions: `<a class="btn" href="#/admin/upload">Upload students</a>` })}</td></tr>`;
     const marked = list.filter((x) => st[x[0]] && st[x[0]].p).length, hidden = STUDENTS.length - list.length;
     $('#acount').textContent = `${marked} of ${list.length} marked · A–Z${hidden ? ` · ${hidden} joined after this date, not listed` : ''}`;
@@ -234,7 +239,7 @@ function wireAttendance() {
   $('#acan').onclick = () => { const d = $('#f-sd').value; ATT.cancelled[d] = 'Holiday'; toast('Session cancelled', () => { delete ATT.cancelled[d]; draw(); }); draw(); };
   $('#asave').onclick = () => {
     const d = $('#f-sd').value, list = STUDENTS.filter((x) => x[1] <= d), req = ORGSET.reasonRequired;
-    const issues = list.map(([n]) => { const v = st[n] || {}; return !v.p ? `${n}: not marked` : v.p === 'Absent' && req && !v.r ? `${n}: reason for absence` : v.r === 'Other' && (v.o || '').trim().replace(/[^a-z]/gi, '').length < 3 ? `${n}: write the “Other” reason in words` : ''; }).filter(Boolean);
+    const issues = list.map(([n]) => { const v = st[n] || { p: 'Present' }; return !v.p ? `${n}: not marked` : v.p === 'Absent' && req && !v.r ? `${n}: reason for absence` : v.r === 'Other' && (v.o || '').trim().replace(/[^a-z]/gi, '').length < 3 ? `${n}: write the “Other” reason in words` : ''; }).filter(Boolean);
     $('#aerr').innerHTML = issues.length ? `<div class="callout bad" style="margin-top:10px">${icon('alert')}<div><b>Before saving:</b> ${issues.slice(0, 6).join('; ')}${issues.length > 6 ? ` and ${issues.length - 6} more` : ''}</div></div>` : '';
     if (issues.length) return;
     const doSave = () => { ATT.saved[d] = list.length; toast(`Attendance saved for ${list.length} students`); draw(); };
@@ -246,7 +251,7 @@ function wireAttendance() {
 
 /* a plain error page instead of a stack trace; the report carries the details for support */
 function errorPanel(nm) {
-  return deaCrumb('<a href="#/app">Search</a>', 'Could not open') + `<div class="card errpanel"><h2>We couldn’t open this profile</h2><p>Your data is safe. This usually means the record was voided, moved out of your catchment, or the link is old.</p>
+  return deaCrumb('<a href="#/app/search">Find a person</a>', 'Could not open') + `<div class="card errpanel"><h2>We couldn’t open this profile</h2><p>Your data is safe. This usually means the record was voided, moved out of your catchment, or the link is old.</p>
     <div class="row"><button class="btn primary" onclick="render()">Try again</button><a class="btn" href="#/app/search">Back to search</a><button class="btn ghost" onclick="toast('Report sent to support with: page, org, app version 18.3.0, browser, error details')">Report to support</button></div>
     <details class="small" style="margin-top:12px"><summary class="muted">Details for support</summary><pre class="code">GET /web/individual/… 404 · subjectDashboardSaga · app 18.3.0 · ${esc(nm).slice(0, 40)}</pre></details>
     <p class="small muted" style="margin-top:10px">The app bar and menu stay usable when one screen fails. ${why('FD#7819, FD#8673, avni-webapp#1824')}</p></div>`;

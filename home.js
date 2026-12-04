@@ -31,11 +31,13 @@ const ORG_GROUP = 'Administrators';
 function insightsMap() { try { return JSON.parse(localStorage.getItem('avni-home-insights')) || {}; } catch (e) { return {}; } }
 function insightsFor(g) { return !!insightsMap()[g]; }
 function setInsights(g, on) { const m = insightsMap(); m[g] = on; localStorage.setItem('avni-home-insights', JSON.stringify(m)); }
+/* a user sees the panels if any of their groups has it on, and every user is in Everyone (permissions add up across groups) */
+function homeInsightsOn() { return insightsFor(ORG_GROUP) || insightsFor('Everyone'); }
 function insightsOff() { return `<div class="insights-off">${icon('lock')}<span>Home insights (Needs a look, Field sync, Recent changes) are not on for your user group. An admin can turn them on in <a href="#/admin/userGroups/${encodeURIComponent(ORG_GROUP)}">User Groups › ${ORG_GROUP} › Home page</a>.</span></div>`; }
 route('home', () => `${appbar()}<main class="home" id="main">
     <div class="home-h"><div><h1>${ORG.name}</h1><p>${ORG.user} · Administrators</p></div><span class="sp"></span><a class="small" href="#/about" style="margin-right:16px">What this demo is, and why</a><a class="small" href="#/spec" style="margin-right:16px">Tech spec and implementation plan</a><a class="small" href="#/asks">Why each change is here (${ASKS.length})</a></div>
     <div class="cards10">${APPS.map((a) => { const [t, h, warn] = STATUS[a.id]; return `<div class="c10"><a class="c10-main" href="#/${a.id}"><span class="bigic">${icon(a.ic)}</span><h3>${a.name}</h3><p>${a.d}</p></a><a class="st ${warn ? 'warn' : ''}" href="${h}" title="${t}">${t}</a></div>`; }).join('')}</div>
-    ${insightsFor(ORG_GROUP) ? `    <div class="work">
+    ${homeInsightsOn() ? `    <div class="work">
       <section class="panel"><header><h2>Needs a look</h2><span class="small muted">${ATTN.length} items</span></header><ul class="attn">${ATTN.map(([ic, t, d, h, w]) => `<li><a href="${h}"><span class="ai">${icon(ic)}</span><span class="at"><b>${t}</b><span>${d}</span></span></a>${why(w)}</li>`).join('')}</ul></section>
       <section class="panel"><header><h2>Field sync</h2>${why('FD#8814, FD#8458')}</header><table class="tbl mini"><thead><tr><th>User</th><th>Area</th><th>Last sync</th><th>App</th></tr></thead><tbody>${SYNC.map(([n, ar, ls, v, st]) => `<tr onclick="go('#/admin/user')"><td>${n}</td><td class="small muted">${ar}</td><td class="${st === 2 ? 'bad' : st ? 'warnc' : ''}">${ls}</td><td class="small ${v !== '18.3.0' ? 'warnc' : 'muted'}">${v}</td></tr>`).join('')}</tbody></table><p class="small muted foot">Changes you make reach a phone only when it syncs.</p></section>
       <section class="panel"><header><h2>Recent changes</h2>${why('FD#8259, FD#8601')}</header><ol class="log">${CHANGES.map(([w, who, verb, what, h]) => `<li><span class="lw">${w}</span><span><b>${who}</b> ${verb} <a href="${h}">${what}</a></span></li>`).join('')}</ol></section>

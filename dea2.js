@@ -305,7 +305,7 @@ function personPage(name) {
   ].sort((a, b) => b.d.localeCompare(a.d) || (a.k === 'reg' ? 1 : -1));
   const ic = { visit: 'doc', change: 'undo', cancel: 'x', enrol: 'flag', reg: 'users', exit: 'flag' };
   const shown = ev.filter((e) => TL.f === 'all' || (TL.f === 'visits' ? ['visit', 'cancel'].includes(e.k) : ['change', 'enrol', 'reg', 'exit'].includes(e.k)));
-  return deaCrumb('<a href="#/app">Search</a>', p[0]) +
+  return deaCrumb('<a href="#/app/search">Find a person</a>', p[0]) +
     `<div class="card pp-h"><span class="pp-av" aria-hidden="true">${p[0].split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
       <div class="pp-id"><h1>${p[0]}</h1><p class="muted">${p[1]} · ${p[2]} years · ${p[3]}, Mokhada · ID ${p[6]} · ${maskPhone(p[7])}</p>
       <p>${p[4] !== '—' ? `<span class="tag ${exited ? '' : 'ok'}">${p[4]}${exited ? ': exited' : ''}</span>` : '<span class="tag">Not in a program</span>'} <span class="small muted">· ASHA ${ASHA[p[3]]} · last synced 1 Dec 19:02</span></p></div>

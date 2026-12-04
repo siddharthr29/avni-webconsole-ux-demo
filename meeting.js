@@ -28,14 +28,16 @@ const TOURS = {
   'appdesigner/templates': [st('.tpl, .card', 'Start from a template', 'What each adds, before you apply it.')],
   'appdesigner/ruleFailures': [st('.rf', 'Errors in plain words', 'What went wrong, how to fix it, who it hit, with the raw error folded away.'), st('.rf .btn', 'Open the rule', 'Straight to the form’s rules.', 'left')],
   'appdesigner/dashboard/*': [st('.db-layout', 'Full page dashboard editor', 'Sections and cards, with the checks the server enforces.'), st('#dphone', 'Phone preview', 'The Home page a field worker will see.', 'left')],
-  'app/search': [st('#sq', 'One search box', 'Name, ID, phone or any answer. Press / to search, Enter opens the first result.'), st('#sres', 'Where it matched', 'Each result says if it matched the name, ID, phone or an answer.', 'top')],
+  'app/work': [st('main > .dea-nav', 'Four tabs', 'Your work, Find a person, Entries, Attendance. It used to be six tabs.'), st('.dea-intro', 'How it works, in three steps', 'Shown on the first visit; one line on web and phone sharing the same data.'), st('.wk-sum', 'Everything waiting for you', 'To approve, sent back, overdue, due this week, drafts: one list, the product’s “one list of work”.'), st('.wk-g', 'One action per row', 'Review, Fix it, Do visit or Continue. Your own entry says you can’t approve it, and why.', 'top')],
+  'app/visit/*': [st('.pstrip', 'Whose form this is', 'Always visible while filling.'), st('#wst', 'Named steps', 'You see where you are and what is left, ending with Review and save.', 'right')],
+  'app/search': [st('#ffbtn', 'Filters on request', 'One search box first; filters open only when needed.'), st('#sq', 'One search box', 'Name, ID, phone or any answer. Press / to search, Enter opens the first result.'), st('#sres', 'Where it matched', 'Each result says if it matched the name, ID, phone or an answer.', 'top')],
   'app/due': [st('.due-sum', 'Due work', 'The phone’s dashboard on the web: overdue, due this week, later.'), st('.due-g', 'By village, with the ASHA', 'Do visit opens the form; cancel needs a reason; tick rows to print a day sheet.', 'top')],
   'app/quick': [st('.qe-set', 'Quick entry from paper', 'Pick the form, village and register page once.'), st('.qe-new', 'Keyboard only', 'Tab moves, Enter saves the row, village and date carry over. Same checks as the phone.', 'top'), st('.qe-prog', 'Progress', 'Lines entered against the lines on the paper page.')],
   'app/entries': [st('.ent-bar', 'Entries per form', 'A column per question, with filters: like KoboToolbox’s data table.'), st('#etbl', 'Bad values stand out', 'Outside the designer’s limits or clinically severe values are marked. Click a row to fix it with a reason.', 'top')],
   'app/duplicates': [st('.dup-list', 'Possible duplicates', 'Found by name sound, phone, village, age and family names.', 'right'), st('.dup-t', 'Side by side', 'Differences marked; keep one record and the other’s visits move to it.', 'left')],
   'app/subject/*': [st('.pp-next', 'Next up', 'What is due for this person, first, with Do visit.'), st('ol.tl', 'One timeline', 'Registration, enrolment, visits with their values, cancellations and edits, newest first.', 'top')],
   'app/approvals': [st('#aplist', 'Approvals on the web', 'Coded reasons, and no one approves their own entry.', 'right')],
-  'app/attendance': [st('#alist', 'Attendance', 'Back-dating limited per group; undo a cancelled session.', 'top')],
+  'app/attendance': [st('#atdef', 'Everyone starts present', 'Tap only the absentees.'), st('#addst', 'Add many students at once', 'Or register a new one from here.', 'left'), st('#alist', 'Attendance', 'Back-dating limited per group; undo a cancelled session.', 'top')],
   'superadmin/home': [st('.sa-kpi', 'For the Samanvay team', 'Live production organisations at a glance. Updated daily.'), st('.sa-usage', 'Who is drifting away', 'Sync coverage, how often users sync and a 12-week trend. Churned and at-risk first. Click a row for who stopped syncing.', 'top')],
   'superadmin/organisation': [st('#saq', 'Find any organisation', 'By name, suffix, org id or a pasted login like sunita@prerna.'), st('.sa-orgs', 'Health in the list', 'What needs a look, per organisation.', 'top')],
   'superadmin/organisation/*': [st('.sa-health', 'Health', 'Users, sync, old apps, rule failures, uploads, report lag.'), st('.page-h .btn.primary', 'Go to organisation safely', 'Read-only by default, a reason is asked, and every entry is logged.', 'left')],
@@ -44,7 +46,7 @@ const TOURS = {
 };
 function tourKey() {
   const p = (location.hash.replace(/^#\/?/, '') || 'about').split('/').filter(Boolean);
-  const def = { app: 'search', admin: 'addressLevelType', appdesigner: 'forms', superadmin: 'home' };
+  const def = { app: 'work', admin: 'addressLevelType', appdesigner: 'forms', superadmin: 'home' };
   if (p.length === 1 && def[p[0]]) p.push(def[p[0]]);
   const cands = [p.join('/'), p.length > 2 ? `${p[0]}/${p[1]}/*` : '', `${p[0]}/${p[1]}`, p[0]].filter(Boolean);
   return cands.find((k) => TOURS[k]);
